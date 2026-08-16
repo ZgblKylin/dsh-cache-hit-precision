@@ -5,9 +5,10 @@
  * The plugin reads the current session's `tokenUsage` projection through
  * the client runtime's outward `ctx.sessions` face — the same durable
  * source the stock StatsLine rounds to an integer — computes the
- * two-decimal share capped at 99.99%, and rewrites the stock group span's
- * digits. Every DOM write is tracked by the ledger and restored when the
- * fiber disposes.
+ * two-decimal share capped at 99.99%, and rewrites the digits in the
+ * stock group span and in the native hover tooltip's copy of the line.
+ * Every DOM write is tracked by the ledger and restored when the fiber
+ * disposes.
  */
 import { correctedCacheHitPercent, type TokenUsageProjectionLike } from './percent.ts'
 import { DOCK_ANCHOR_SELECTOR, StatsPatchLedger } from './stats-patch.ts'

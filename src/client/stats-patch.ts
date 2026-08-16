@@ -1,17 +1,20 @@
 /**
- * DOM rewrite of the stock stats line's cache-hit group.
+ * DOM rewrite of the stock stats line's cache-hit text.
  *
  * The stock StatsLine (dsh-client-ui-conversation) renders one group span
  * per stat inside the composer dock outlet anchor
  * (`[data-slot="conversation.composer.dock"]`); the cache-hit group is
- * `缓存命中 <integer>%` (zh) or `Cache hit <integer>%` (en). This module
- * rewrites that span's digits at two-decimal precision while keeping the
- * product's label text, and remembers every write so the Cordis effect
- * disposer can restore exactly what this activation changed.
+ * `缓存命中 <integer>%` (zh) or `Cache hit <integer>%` (en). The same
+ * line also feeds the product's native hover tooltip — a leaf
+ * `[role="tooltip"]` bubble inside the same anchor that shows the full
+ * line while the row is truncated. This module rewrites the cache-hit
+ * digits in both surfaces at two-decimal precision while keeping every
+ * other character, and remembers each write so the Cordis effect disposer
+ * can restore exactly what this activation changed.
  */
 
-/** Stock cache-hit group spans in the two shipped locales. */
-const CACHE_HIT_PATTERN = /^(缓存命中|Cache hit)\s+(\d+(?:\.\d+)?)%$/
+/** Cache-hit segment anywhere in a leaf's text (group span or tooltip line). */
+const CACHE_HIT_ANYWHERE = /^(.*?)(缓存命中|Cache hit)\s+(\d+(?:\.\d+)?)%(.*)$/s
 
 /** Stable slot-outlet anchor around every `conversation.composer.dock` entry. */
 export const DOCK_ANCHOR_SELECTOR = "[data-slot='conversation.composer.dock']"
@@ -30,8 +33,11 @@ export class StatsPatchLedger {
   private readonly records = new Map<Element, PatchRecord>()
 
   /**
-   * Rewrite every stock cache-hit group under `root` to the given display
-   * string. Elements whose text already equals the target are left alone.
+   * Rewrite the cache-hit digits under `root` to the given display string —
+   * in the stock group span and in the native tooltip line alike. Only leaf
+   * elements are touched: the stats root's textContent concatenates its
+   * child groups, and writing it back would destroy the product's DOM.
+   * Elements whose digits already equal the target are left alone.
    * @param root - scan root (normally `document`).
    * @param target - two-decimal display string such as `"89.56"`.
    * @returns whether any element changed in this pass.
@@ -39,11 +45,12 @@ export class StatsPatchLedger {
   rewrite(root: ParentNode, target: string): boolean {
     let changed = false
     for (const anchor of root.querySelectorAll(DOCK_ANCHOR_SELECTOR)) {
-      for (const element of anchor.querySelectorAll('span')) {
+      for (const element of anchor.querySelectorAll('*')) {
+        if (element.children.length > 0) continue
         const current = element.textContent ?? ''
-        const match = CACHE_HIT_PATTERN.exec(current)
+        const match = CACHE_HIT_ANYWHERE.exec(current)
         if (match === null) continue
-        const patched = `${match[1]} ${target}%`
+        const patched = `${match[1]}${match[2]} ${target}%${match[4]}`
         if (current === patched) continue
         const previous = this.records.get(element)
         // Keep the latest product rendering as the restore baseline; our own
@@ -54,6 +61,11 @@ export class StatsPatchLedger {
         this.records.set(element, { original, patched })
         element.textContent = patched
         changed = true
+      }
+      // Tooltip bubbles unmount on every hover-out; forget records for
+      // detached elements so the ledger cannot grow per hover cycle.
+      for (const element of this.records.keys()) {
+        if (!element.isConnected) this.records.delete(element)
       }
     }
     return changed
