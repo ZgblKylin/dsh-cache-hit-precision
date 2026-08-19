@@ -2,7 +2,6 @@
   "name": "dsh-cache-hit-precision",
   "description": "Two-decimal cache-hit percentage in the composer stats line, capped at 99.99%",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -10,12 +9,19 @@
     "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "lib/"
+  ],
   "dsh": {
     "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ],
       "platform": "web"
-    },
-    "gui": {
-      "mountId": "cache-hit-precision"
     }
   },
   "scripts": {

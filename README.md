@@ -15,6 +15,18 @@
 - 行内容过长被截断时，原生 hover 提示里的完整行文本同样被改写，两个
   位置永远一致。
 
+## 合规性说明
+
+本插件改写的是官方 `@deepseek-ai/dsh-client-ui-conversation` 的 StatsLine
+渲染文本。官方对插件作者提供的组合途径是 slot 系统（`ctx.slots.register`
+注册到 `conversation.composer.dock` 槽位），**不存在**"就地改写官方 stats
+line 文本"的官方接缝。
+
+原位只提升精度、保留官方行其余内容是本插件的设计目的，因此这里采用
+`MutationObserver` 对渲染后的 DOM 做文本级改写——这是对官方渲染实现细节
+（组 span 结构、`data-slot` 锚点、zh/en 文案、tooltip 气泡）的非规范依赖，
+不是官方支持的扩展点，不保证随上游版本持续有效。
+
 ## 机制
 
 浏览器半（`src/client`）只做两件事：
