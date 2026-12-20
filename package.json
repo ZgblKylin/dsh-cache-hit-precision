@@ -32,7 +32,7 @@
     "build": "node build.mjs",
     "test": "vitest run"
   },
-  "license": "Unlicense",
+  "license": "SEE LICENSE IN LICENSE",
   "peerDependencies": {
     "@deepseek-ai/cordis": "*"
   },
