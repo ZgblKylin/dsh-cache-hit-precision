@@ -37,8 +37,8 @@
     "@deepseek-ai/cordis": "*"
   },
   "devDependencies": {
-    "esbuild": "^0.24.0",
+    "esbuild": "^0.28.1",
     "jsdom": "^29.1.1",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   }
 }
